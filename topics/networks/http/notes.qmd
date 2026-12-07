@@ -1,0 +1,381 @@
+---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+      format_version: '1.3'
+      jupytext_version: 1.19.1
+  kernelspec:
+    display_name: Learn-to-Code
+    language: python
+    name: python3
+---
+
+# HTTP Requests and Responses
+
+welcome to my notes on how HTTP works.
+
+first, let's ask what HTTP is in a nutshell.
+
+## What is HTTP?
+
+HTTP is essentially the **language protocol** of web communication. it is the foundation of data transfer on the web. by "protocol" we mean a set of rules that define how data is formatted and transmitted between devices.
+
+as for what constitutes an HTTP message, well, text. HTTP messages are typically transfers of literally human-readable text, just in a specific format.
+
+### Motivation
+
+now, let's ask *why do we need to know how HTTP works* as software engineers?
+
+short answer: **data transfer**. long answer: **read on**.
+
+## Why do we need to know how HTTP works?
+
+before we dive into what HTTP is and how it works exactly, let us explore some motivation. the following points provide a brief overview of why understanding HTTP is important for software engineers. more detailed explanations for each point will be provided in the subsequent sections.
+
+### 1. Web Development and API Integration
+- **web applications**: web apps rely on HTTP to communicate between the client and the server.
+- **RESTful APIs**: many modern web services and apps communicate using RESTful APIs, which rely on HTTP methods (GET, POST, PUT, DELETE) to perform operations.
+  - several other protocols are built on top of HTTP, such as SOAP and GraphQL, which are also used to build APIs.
+
+### 2. Performance Optimization
+- **caching**: knowledge of HTTP headers and status codes enables engineers to implement *caching strategies*. understanding how caching works can help you optimize your web app's performance.
+- **compression**: HTTP supports compression of responses, which can help reduce the size of the data being transferred over the network.
+
+### 3. Security
+- **HTTPS**: understanding how HTTPS works can help you secure your web app by encrypting the data being transferred between the client and the server using SSL/TLS. this is crucial for protecting sensitive information such as passwords and payment details.
+- **authentication services**: many authentication services rely on HTTP headers to pass authentication tokens between the client and the server.
+
+### 4. Debugging and Troubleshooting
+- **analyzing traffic**:  tools like browser developer tools, postman, and network analyzers rely on HTTP knowledge to inspect and debug traffic between clients and servers.
+- **error handling**: understanding HTTP status codes can help you diagnose and troubleshoot issues with your web app and services.
+
+### 5. Microservices and Distributed Systems
+- **service-to-service communication**: in a microservices architecture, services communicate with each other over HTTP. understanding how HTTP works is essential for building and maintaining microservices.
+
+### 6. Frontend and Backend Integration
+- **data fetching**: frontend applications (using  JS frameworks like React, Angular, or Vue) often fetch data from backend servers using HTTP requests.
+- **cross origin resource sharing (CORS)**: understanding CORS policies and how HTTP configurations can help you avoid CORS issues when integrating frontend and backend services. vital for restrict or enabling access to resources on different domains.
+
+<!-- #region vscode={"languageId": "plaintext"} -->
+## Hyper Text Transfer Protocol (HTTP)
+
+now that we have established the importance of understanding HTTP, let's dive into what HTTP is and how it works.
+
+HTTP is a protocol that allows the fetching of resources, such as HTML documents, API endpoints, or images, over the internet. it is the foundation of most data exchange on the web. clients send requests to servers, and servers send responses back to clients.
+
+recall that by protocol, we mean a set of rules that determine how data is transferred between two or more devices. in this case, the devices are the client and the server. HTTP allows the communication between different systems as it is a universal standard.
+
+in the following sections, we will explore the key features of HTTP, including requests, responses, methods, headers, status codes, cookies, and more.
+<!-- #endregion -->
+
+<!-- #region vscode={"languageId": "plaintext"} -->
+## Request and Response Cycle
+
+HTTP is a request-response protocol. a client sends a request to the server. the server then processes the request and sends a response back to the client.
+<!-- #endregion -->
+
+<!-- #region -->
+## HTTP Structure
+HTTP requests are composed of three main parts:
+1. **Request/Reponse Line**: contains the HTTP method, the URL, and the HTTP version.
+2. **Headers**: contain additional information about the request, such as the host, user-agent, and content-type.
+3. **Body**: contains the data being sent in the request, such as form data or JSON payload.
+
+the way we make requests and responses is by using the HTTP methods. these methods define the actions that the client wants to perform on the server. in this section we will see what the structure of these methods looks like. note that we can call these methods in various ways, **such as using a browser, a command-line tool like `curl`, or a programming language like Python or JavaScript.**
+
+
+for now we will forget about how exactly we make these requests and responses, and focus on the structure of the methods themselves. note that the body is optional in some requests, such as GET requests, which typically do not have a body. let us see a simple example of a GET request.
+
+### GET Request
+
+```bash
+GET /index.html HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0
+Accept: text/html
+```
+
+here our first line is the request line, which contains the HTTP method (GET), the URL (/index.html), and the HTTP version (HTTP/1.1). the headers provide additional information about the request, such as the host, user-agent, and the content types that the client can accept. the body was not present in this example, as it is not required for a GET request.
+
+### POST Request
+now lets look at a POST request, which does include a body.
+
+```bash
+POST /submit_form HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0
+Content-Type: application/json
+Content-Length: 27
+
+{
+    "username": "john_doe",
+    "password": "password123"
+}
+```
+
+note that `Host` tells us the domain name of the server, `User-Agent` tells us the browser or client making the request, `Content-Type` tells us the type of data being sent in the body.
+
+
+### HTTP Response
+let's see an example of an HTTP response.
+
+```bash
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 127
+```
+
+```html
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Example</title>
+    </head>
+    <body>
+        <h1>Hello, World!</h1>
+    </body>
+</html>
+```
+
+the first line of the response is often referred to as the status line (only for responses). this contains the **HTTP version** (HTTP/1.1), the **status code** 200, and the **status message** OK.
+
+### Content-Type
+the `Content-Type` header specifies the type of content being sent in the response. in the case above, the content type is `text/html`, indicating that the response body contains an HTML document. here is an example of a response with a `application/json` content type.
+
+```bash
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 27
+```
+
+```json
+{
+    "message": "Hello, World!"
+}
+```
+
+you may see `application/json` content types more often when working with APIs that return JSON data for example.
+
+here is another response example with the `image/jpeg` content type, which indicates that the response body contains a JPEG image.
+
+```bash
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 12345
+
+<binary data>
+```
+<!-- #endregion -->
+
+<!-- #region -->
+## Fetch API
+
+the Fetch API provides a JavaScript interface for accessing and manipulating parts of the HTTP pipeline, such as requests and responses. it is built into modern browsers and makes it easy to make HTTP requests from the client-side. lets take a look at some examples of making HTTP requests using the Fetch API in TypeScript.
+
+### making a POST request
+
+```typescript
+fetch('https://example.com/api/data', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ key: 'value' }),
+})
+  .then(response => response.json())
+  .then(data => console.log(data))
+  .catch(error => console.error('Error:', error));
+```
+
+in this example, we are making a POST request to `https://example.com/api/data` with a JSON payload `{ key: 'value' }`. we are setting the `Content-Type` header to `application/json` to indicate that the body contains JSON data. we are then parsing the response as JSON and logging the data to the console. 
+
+note the `fetch()` function returns a promise that resolves to the `Response` object, which we catch using `.then()`. in javascript, the `then()` method is used to execute a function after a promise is resolved. for example, our first `.then()` block catches the response and parses it as JSON using the callback function `response => response.json()`. to learn more about how javascript promises work, check out my [notes on javascript](../../languages/javascript/notes.js).
+
+<!-- #endregion -->
+
+## HTTP is Stateless
+
+its worth knowing that HTTP is a stateless protocol. this means that each request is independent and not related to any previous request. this is because the server does not store any information about the previous request. this makes it easier to scale the system because the server does not need to keep track of the state of each client.
+
+however, things things like cookies and sessions can be added to maintain state between requests. HTTP on its own is stateless, but these additional features can be used to effectively "maintain state." 
+
+####  Cookies
+cookies are small pieces of data that are stored on the client's computer. they are used to store information about the client between requests. for example, a cookie can be used to store authentication information so that the client does not have to log in every time they make a request.
+
+#### Sessions
+sessions allow the server to store information about the client between requests, such as authentication information (again) so that the client does not have to log in every time they make a request for their session.
+
+
+## HTTPS
+
+HTTPS is a secure version of HTTP. it **encrypts** the data that is sent between the client and the server, making it more secure. HTTPS is used for sensitive data such as passwords, credit card numbers, and personal information. the S in HTTPS stands for secure.
+
+### HTTPS Encryption
+
+HTTPS uses **SSL/TLS** to encrypt the data that is sent between the client and the server. SSL/TLS stands for Secure Sockets Layer/Transport Layer Security. it is a protocol that encrypts the data that is sent between the client and the server, making it more secure. 
+
+Things like contact forms should have HTTPS. You can do this by installing an SSL certificate on your server.
+
+
+## HTTP Methods
+
+we now take a look at some of the most common HTTP methods that are used to perform different actions on the server.
+#### GET
+retrieves data from server
+
+#### POST
+submits data to the server
+
+#### PUT
+updates data on the server
+
+#### DELETE
+deletes data from the server
+
+
+## HTTP Headers
+
+for each request and response, HTTP headers can be used to pass additional information. recall we saw this before when we were examining the HTTP structure. headers are key-value pairs (like JSON) that provide metadata about the request or response. let's take a look at a Python example with the `requests` library for the *Eleven Labs API*.
+
+for our purposes, the Eleven Labs API is a simple API that allows you to create AI voice audio from text. following along with the examples below, we will show a POST and GET request to the Eleven Labs API.
+
+```python
+import requests
+import json
+
+headers = {
+  "Accept": "audio/mpeg", 
+  "Content-Type": "application/json",
+  "xi-api-key": "<xi-api-key>"
+}
+```
+
+note that `headers` contains information about the request, such as the api key, the content type, and the type of response that is expected.
+
+other common headers include:
+- `Cookies`: used to store information about the client between requests
+- `User-Agent`: used to identify the client making the request
+- `Content-Length`: used to specify the length of the content in the request or response
+- `Referer`: used to specify the URL of the page that linked to the resource being requested
+
+
+## HTTP Data
+
+HTTP requests and responses usually contain data. this data can be in different formats, such as JSON, XML, or form data. we'll again take a look at a Python example with the `requests` library for the *Eleven Labs API*. 
+
+note that HTTP requests can be made through different interfaces, such as the command line, browser, or programming languages like Python, JavaScript, or Java. something like using Python's `requests` library makes the HTTP requests very simple and easy to understand. later on, we will also explore how to make HTTP requests in other ways.
+
+```python
+data = {
+    "text": "Hello, World!",
+    "model_id": "eleven_monolingual_v1",
+    "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.5
+    }
+}
+```
+
+now that we have our `data` and `headers`, we can make a POST request to the Eleven Labs API to create an AI voice audio from text after we make a url.
+
+```python
+url = "https://api.elevenlabs.io/v1/text-to-speech/<voice-id>"
+```
+
+this url is the endpoint of the API that we are making a request to. specifically, we are making a POST request to `/text-to-speech/<voice-id>` endpoint.  
+
+```python
+response = requests.post(url, json=data, headers=headers) # POST REQUEST !!
+
+CHUNK_SIZE = 1024
+
+if response.ok:
+    with open("output.mp3", "wb") as f:
+        for chunk in response.iter_content(CHUNK_SIZE):
+            if chunk:
+                f.write(chunk)
+else:
+    print(response.text)
+```
+
+as you can see from running the code above, the response was not successful, hence `response.ok` is `False`. this is because we did not provide the voice id endpoint in the url, but just our dummy text `'<voice-id>'`. moreover, even if we had provided the correct endpoint, we would still get an error because we did not provide the correct API key in the headers.
+
+the result was:
+```
+{"detail":{"status":"invalid_uid","message":"An invalid ID has been received: '<voice-id>'. Make sure to provide a correct one."}}
+```
+
+
+## HTTP Status Codes
+
+
+HTTP responses contain status codes that indicate the status of the request. these status codes are three-digit numbers that provide information about the request. some common status codes include:
+
+- `200 OK`: the request was successful
+- `201 OK Created`: the request was successful and a new resource was created
+- `301 Moved Permanently`: the requested resource has been moved to a new URL
+- `304 Not Modified`: the requested resource has not been modified since the last request
+- `400 Bad Request`: the request was invalid
+- `401 Unauthorized`: the request requires authentication
+- `403 Forbidden`: the request is forbidden
+- `404 Not Found`: the requested resource was not found
+- `500 Internal Server Error`: the server encountered an error
+
+you may recognize some of these status codes from browsing the web, especially the infamous `404 Not Found` error. well now you know where they come from!
+
+
+let's take a look at the status code of the response from the Eleven Labs API.
+
+```python
+print(response.status_code)
+```
+
+as you can see, the status code of the response was `400`, which means that the request was invalid. this is because we did not provide the correct API key in the headers!
+
+
+# Routing
+
+the process of determining which resources to return to requests. i.e. the practice of connecting a request to a requested resource.
+
+we can split routing into 2 separate categories, static routing and dynamic routing.
+
+
+
+## Static Routing
+
+static routing is when a web server serves files out of an actual folder from the web server's file system.
+
+note that in this case, the requested resource is always the same thing; it is static. we can do static routing for free from something like GitHub pages.
+
+
+## Dynamic Routing
+
+but what if we want variable responses? some examples:
+- serving the contents of a database to the web page depending on the user who is logged in.
+- sending some input to be processed in the backend (computationally demanding tasks) and receiving a response 
+
+we can do this by configuring our web server to route all the requests to a single file or executable which serves as an entry point for your web app. this is the heart of backend.
+
+for example, these files could be java, php, python, ruby, javascript (node.js), and they would evaluate the http requests and return some response. they would essentially be the logic of a web server.
+
+
+# WEB SERVERS
+
+web servers communicate with clients using the HTTP protocol. a web server can be any computer that is connected to the internet and has software installed that allows it to serve web pages.
+
+## What a Web Server Does
+See this video: [Web Server Concepts and Examples](https://www.youtube.com/watch?v=9J1nJOivdyw).
+
+A web server...
+### 1. Listens
+- just sits and listens, doing nothing until a request comes in
+### 2. On a Port
+- listens on a specific port (usually port 80 for HTTP and port 443 for HTTPS for example)
+### 3. For Requests
+- listens for **requests** from clients
+### 4. Using a Transfer Protocol
+- using some kind of "transfer protocol", like HTTP or HTTPS!!!
+### 5. Returns a Response
+- and finally, returns a **response** to the client
