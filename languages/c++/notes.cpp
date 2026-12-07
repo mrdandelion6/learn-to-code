@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <fstream>
+#include <popcntintrin.h>
 #include <random>
 #include <type_traits>
 #include <ios>
@@ -64,7 +65,6 @@ int array_types();
 int enum_types();
 int auto_type();
 int decltype_specifier();
-int typedef_using();
 int uint_types();
 int ptrdiff_t_type();
 int intptr_t_uintptr_t_types();
@@ -92,6 +92,7 @@ int lvalues_rvalues();
 int aggregates();
 int deleted_functions();
 int lambda_functions();
+int variadic_arguments();
 int namespaces();
 int scope_resolution_operator();
 int function_overloading();
@@ -175,9 +176,12 @@ int constexpr_keyword();
 int explicit_keyword();
 int consteval_keyword();
 int volatile_keyword();
+int typedef_keyword();
+int using_keyword();
 
 // COMPILER EXTENSIONS
 int compiler_extensions_overview();
+int intrinsics();
 int builtins();
 int restrict_keyword();
 int attribute_keyword();
@@ -230,7 +234,7 @@ int fast_cpp_csv_parser();
 
 int main() {
     // RUN
-    preprocessor_directives();
+    macros();
     return 0;
 }
 
@@ -716,14 +720,106 @@ int preprocessor_directives() {
 }
 
 int macros() {
-    // macros are preprocessor directives that perform text substitution before
-    // actual compilation begins. you may remember them from C. you make a macro
-    // using the #define preprocessor directive.
+    // macros are defined using the #define preprocessor directive. they perform
+    // text substitution before actual compilation begins. you may remember them
+    // from C.
+
+    // you can have simple macros like COOL_MACRO_69 in preprocessor_directives.
+    // or you can have macros that take arguments when they expand:
+
+    #define COOL_SQ(a) ((a) * (a))
+
+    // we take in args like a function , but have no types. also , note the many
+    // parantheses in ((a) * (a)). this is for preventing operator precedence
+    // issues. for example , if we didn't have those parantheses:
+
+    #define BAD_SQ(a) (a * a)
+
+    std::cout << "COOL_SQ(2 + 3) = " << COOL_SQ(2 + 3) << std::endl;
+    // above prints 25 as wanted
+
+    std::cout << "BAD_SQ(2 + 3) = " << BAD_SQ(2 + 3) << std::endl;
+    // this prints 2 + 3 * 2 + 3 = 11 , wrong !
+
+    // this is because macros directly substitute the argument you pass in ,
+    // they aren't actual function calls that get some stack. so 2 + 3 is not
+    // evaluate before the macro code is substituted.
+    /**
+        BAD_SQ(2 + 3)
+
+        turns exactly to
+
+        (2 + 3 * 2 + 3)
+     */
+
+    // also note that something like COOL_SQ(x++) will not result in (a+1)^2
+    // but rather has undefined results..
+
+    int x = 6;
+    std::cout << "COOL_SQ(x++) = " << COOL_SQ(x++) << std::endl;
+    // might print 36 , 42 , or 49
+
+    // happens because the macro expands to:
+    /**
+        COOL_SQ(x++)
+
+        turns exactly to
+
+        (x++ * x++)
+     */
+    // and (x++ * x++) updates x by 1 twice , but we don't know what order in
+    // which things will happen. left to right evaluation is not guaranteed.
+
+    // expressions like (x++) * (x++) naturaly have race conditions. this is cus
+    // we are modifying x between sequence boints. the C++ standard doesn't
+    // define the order of evaluation.
+
+    // MULTILINE MACROS
+    // we may want to add in many lines of code at once for a macro. to do this
+    // , we use a do-while loop and back slashes \. for example , consider
+    // swapping the value of two variables like COOL_SWAP(a, b)
+
+    #define COOL_SWAP(a, b) do { \
+        int temp = a;            \
+        a = b;                   \
+        b = temp;                \
+    } while (0)
+
+    // the reason we have a do-while loop is because
+
     return 0;
 }
 
 int conditional_compilation_directives() {
     // TODO: add notes
+    return 0;
+}
+
+int pragma_directive() {
+    // #pragma is a preprocessor directive that provides a mechanism for
+    // compiler-specific extensions and instructions. it solves the problem of
+    // standardizing these compiler extensions.
+
+    // for example , if a compiler vendor wanted to add a special feature , they
+    // might:
+    // 1. add a new compiler extension like __packed or __align
+    //      - problem: breaks existing code that uses those words as variable
+    //        names
+    // 2. add a new preprocessor directive like #microsoft_optimize
+    //      - problem: other compilers will get errors from unknown directives
+
+    // pragma solves these problems by saying "here's a standard way to add
+    // compiler-specific driectives. if you don't recognize it , just ignore it"
+
+    // below are some examples.
+
+    #pragma pack(1)
+    // MVSC understands this , GCC might ignore or have an equivalent
+
+    #pragma omp parallel for
+    // openmp compilers understand this , others ignore
+
+    // pragma doesn't allow for intrinsics or builtins
     return 0;
 }
 
@@ -5154,6 +5250,39 @@ int templates() {
     return 0;
 }
 
+int inline_keyword() {
+    // inline is a keyword in the C++ standard that has two main purposes:
+    // 1. ODR relaxation:
+    //      the primary purpose of iniline is that it allows functions and
+    //      objects to be defined in many "translation units" (single source
+    //      file after preprocessing) without violating the one definition rule
+    //      (ODR).
+    //
+    //      for ex. in a header , you might have:
+    /**
+            inline int add(int a, int b) {
+                return a + b;
+            }
+    */
+    //      without inline , defining a function in a header included by
+    //      multiple source files would cause linker errors. adding inline
+    //      simply tells the linker to not cry about multiple definitons and
+    //      just pick and use any one of them.
+
+    // 2. inlining hint (historical)
+    //      originally , inline was a hint to the compiler to inline the
+    //      function: to replace the function call with the actual function body
+    //      like how macros work. however , compilers routinely ignore this
+    //      hint. moreover , compilers already inline functions without the
+    //      keyword when beneficial.
+
+    //  for forcing inlining more aggressively , you would want to use compiler
+    //  extensions such as __attribute__((always_inline)). you will learn about
+    //  compiler extensions below.
+
+    return 0;
+}
+
 int compiler_extensions_overview() {
     // compiler extensions are keywords that allow specific compilers to add
     // features which are beyond standard C++. different compilers have
@@ -5172,7 +5301,8 @@ int compiler_extensions_overview() {
     // 4. fill gaps before standardization
 
     // TYPES OF COMPILER EXTENSIONS
-    // - builtins
+    // - intrinsics (hardware instructions mapping)
+    // - builtins (compiler provided functions / values)
     // - attributes
     // - extended keywords
     // - pragmas
@@ -5182,7 +5312,13 @@ int compiler_extensions_overview() {
     // different hardware has special capabilities that standard C++ doesn't
     // know about , but the compiler can determine. remember that the compiler
     // is what makes machine code for specific hardwares.. so it knows about the
-    // machine it is targetting. below is an example.
+    // machine it is targetting. we can make use of this through compiler
+    // extensions. such complier extensions--that map to hardware specific
+    // features--are known as intrinsics. more in this in the intrinsic()
+    // section below.
+
+    // here is an example of something we can replace with the popcount CPU
+    // intrinsic.
 
     int value = 9;
     int count = 0;
@@ -5212,8 +5348,7 @@ int compiler_extensions_overview() {
     }
     // here , doing __builtin_expect(error, 0) means , "hey CPU , the value of
     // error is most likely going to be 0". this helps with more accurate branch
-    // prediction.
-
+    // prediction. it means "we probably won't take this if statement branch".
 
     // (3) PLATFORM-SPECIFIC NEEDS
 
@@ -5234,6 +5369,23 @@ int builtins() {
     // literally grab return address from the call stack
     void* ret = __builtin_return_address(0);
 
+    return 0;
+}
+
+int intrinsics() {
+    // TODO: i think these notes aren't accurate..
+
+    // builtins that map to hardware-specific features are known as intrinsics.
+    // so every intrinsic is a builtin , but not every builtin is an intrinsic.
+    // intrinsics map directly to specific machine instructions. they're
+    // essentially inline assembly wrarppers with type safety.
+
+    // remember the popcount builtin ? well here's an instrinsic for it:
+    _mm_popcnt_u32(55);
+    // this is guanteed to map to hardware ! whereas __builtin_popcount MAY use
+    // hardware instructions if available , or fall back to a software
+    // implementation built into the compiler. this is a perfect example of how
+    // builtins are more flexible.
     return 0;
 }
 
@@ -5302,3 +5454,73 @@ int restrict_keyword() {
 
     return 0;
 }
+
+int typedef_keyword() {
+    // a C / C++ keyword that gives an existing type another name. the new name is
+    // called a "type alias". we discussed this in notes.c
+    //
+    // syntax:
+    typedef int IntAlias;
+
+    IntAlias x = 56;
+
+    // particularly useful for shortening long types:
+    typedef unsigned long long LargeNum;
+    LargeNum population = 8000000000;
+
+    // in C , also useful for structs
+    struct Student
+    {
+        int age;
+        int grade;
+    };
+
+    // then in C you do:
+    struct Student boba = {4, 50};
+
+    // in C++ you can just do:
+    Student doba = {90, 100};
+
+    // you could use a typedef to not have to type `struct Student` in C:
+    typedef struct Student stoodent;
+    stoodent yoba = {2, 99};
+
+    // even better , you define the struct as follows:
+    typedef struct Teacher {
+        int age;
+        std::string name;
+    } Teacher;
+    // of course , this is only useful for C. just going over it here as a
+    // refresher for myself.
+
+    Teacher pooch = { 20, "nick" };
+
+    // typedef is actually old. for modern C++ , you should instead use the
+    // keyword: using. see the using_keyword() function.
+    return 0;
+}
+
+int using_keyword() { 
+    // modern replacement for the typedef keyword
+    // syntax:
+    using IntAlias = int;
+    IntAlias x = 69;
+
+    // it is better to use `using` instead of `typedef` because:
+    //
+    // 1. reads from left to right
+    // 2. clearer for compplicated cases:
+    typedef void (*FunctionPointer)(int);
+    // vs:
+    using FunctionPointer = void (*)(int);
+
+    // 3. supports template aliasing:
+    // template<typename T>
+    // class Cool {
+    //     using List = std::vector<T>;
+    // };
+
+
+    return 0;
+}
+
